@@ -78,6 +78,7 @@ app.get('/api/health', (req, res) => {
 // Mount application API routes
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/jobs', require('./routes/jobRoutes'));
+app.use('/api/report', require('./routes/reportRoutes'));
 
 // 404 Route Handler & Central Error Handling
 app.use(notFound);

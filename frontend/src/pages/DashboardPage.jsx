@@ -1,17 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../services/api';
-import { 
-  Briefcase, 
-  Calendar, 
-  CheckCircle2, 
-  XCircle, 
-  Clock, 
-  TrendingUp, 
-  Plus, 
+import {
+  Briefcase,
+  Calendar,
+  CheckCircle2,
+  XCircle,
+  Clock,
+  TrendingUp,
+  Plus,
   ArrowRight,
-  MapPin
+  MapPin,
+  Download
 } from 'lucide-react';
+
 import {
   ResponsiveContainer,
   PieChart,
@@ -65,6 +67,29 @@ const DashboardPage = () => {
     }
   };
 
+  // Download PDF report of applications
+  const downloadPdf = async () => {
+    try {
+      toast.loading('Generating PDF...');
+      const response = await api.get('/report/pdf', { responseType: 'blob' });
+      toast.dismiss();
+      // Create a blob URL and trigger browser download
+      const blob = new Blob([response.data], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'job-report.pdf';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      toast.success('PDF downloaded!');
+    } catch (err) {
+      toast.dismiss();
+      toast.error('Could not generate PDF');
+    }
+  };
+
   // Prepare data for donut chart
   const donutData = stats
     ? [
@@ -100,13 +125,22 @@ const DashboardPage = () => {
             Track your pipeline metrics and job hunting momentum.
           </p>
         </div>
-        <Link
-          to="/jobs/new"
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-xl shadow-sm transition-all shrink-0 cursor-pointer w-full sm:w-auto touch-target"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Add Application</span>
-        </Link>
+        <div className="flex gap-2">
+          <Link
+            to="/jobs/new"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-xl shadow-sm transition-all shrink-0 cursor-pointer w-full sm:w-auto touch-target"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Add Application</span>
+          </Link>
+          <button
+            onClick={downloadPdf}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-xl shadow-sm transition-all shrink-0 cursor-pointer w-full sm:w-auto touch-target"
+          >
+            <Download className="w-4 h-4" />
+            <span>Export PDF</span>
+          </button>
+        </div>
       </div>
 
       {/* Metric Cards Grid */}
