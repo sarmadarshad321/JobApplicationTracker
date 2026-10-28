@@ -18,14 +18,14 @@ const Layout = () => {
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 md:hidden flex">
           <div
-            className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity"
+            className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="relative flex-1 flex flex-col max-w-xs w-full bg-white shadow-xl z-10">
+          <div className="relative flex-1 flex flex-col max-w-[280px] w-full bg-white shadow-2xl z-10 safe-left">
             <div className="absolute top-3 right-3">
               <button
                 onClick={() => setMobileMenuOpen(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+                className="p-2 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors touch-target flex items-center justify-center"
                 aria-label="Close menu"
               >
                 <X className="w-5 h-5" />
@@ -37,10 +37,12 @@ const Layout = () => {
       )}
 
       {/* Main Content Area */}
-      <div className="md:pl-64 flex flex-col flex-1 min-w-0">
+      <div className="md:pl-64 flex flex-col flex-1 min-w-0 w-full">
         <Navbar onOpenMobileMenu={() => setMobileMenuOpen(true)} />
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
-          <Outlet />
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto pb-safe-bottom">
+          <div className="pb-4 sm:pb-0">
+            <Outlet />
+          </div>
         </main>
       </div>
     </div>

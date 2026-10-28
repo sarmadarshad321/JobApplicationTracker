@@ -142,11 +142,11 @@ const JobsPage = () => {
   };
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-4 sm:space-y-6 animate-fade-in">
       {/* Top Header & Add Button */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-slate-900 tracking-tight">
             Job Applications
           </h1>
           <p className="text-slate-500 text-sm mt-1">
@@ -155,7 +155,7 @@ const JobsPage = () => {
         </div>
         <Link
           to="/jobs/new"
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-xl shadow-sm transition-all shrink-0 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-xl shadow-sm transition-all shrink-0 cursor-pointer w-full sm:w-auto touch-target"
         >
           <Plus className="w-4 h-4" />
           <span>New Application</span>
@@ -163,7 +163,7 @@ const JobsPage = () => {
       </div>
 
       {/* Filter and Search Bar Card */}
-      <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex flex-col md:flex-row gap-3">
+      <div className="bg-white p-3 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-100 shadow-sm flex flex-col gap-3">
         {/* Search Input */}
         <div className="relative flex-1">
           <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
@@ -174,20 +174,20 @@ const JobsPage = () => {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search by company or position..."
-            className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+            className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
           />
         </div>
 
-        {/* Status Filter */}
+        {/* Status & Sort Filters — row on all sizes */}
         <div className="flex items-center gap-2">
-          <Filter className="w-4 h-4 text-slate-400 hidden sm:block shrink-0" />
+          <Filter className="w-4 h-4 text-slate-400 shrink-0" />
           <select
             value={statusFilter}
             onChange={(e) => {
               setStatusFilter(e.target.value);
               setPage(1);
             }}
-            className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-700 font-medium focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+            className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
           >
             <option value="All">All Statuses</option>
             <option value="Applied">Applied</option>
@@ -203,7 +203,7 @@ const JobsPage = () => {
               setSortBy(e.target.value);
               setPage(1);
             }}
-            className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-700 font-medium focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+            className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
           >
             <option value="newest">Newest First</option>
             <option value="oldest">Oldest First</option>
@@ -215,18 +215,18 @@ const JobsPage = () => {
 
       {/* Job Cards / Content */}
       {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
           <JobCardSkeleton />
           <JobCardSkeleton />
           <JobCardSkeleton />
           <JobCardSkeleton />
         </div>
       ) : jobs.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-12 text-center">
-          <div className="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-4">
-            <Briefcase className="w-8 h-8" />
+        <div className="bg-white rounded-xl sm:rounded-2xl border border-slate-100 shadow-sm p-8 sm:p-12 text-center">
+          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-4">
+            <Briefcase className="w-7 h-7 sm:w-8 sm:h-8" />
           </div>
-          <h3 className="text-lg font-bold text-slate-800">No applications found</h3>
+          <h3 className="text-base sm:text-lg font-bold text-slate-800">No applications found</h3>
           <p className="text-slate-500 text-sm max-w-sm mx-auto mt-1 mb-6">
             {searchTerm || statusFilter !== 'All'
               ? 'Try adjusting your search criteria or filter to see more applications.'
@@ -241,7 +241,7 @@ const JobsPage = () => {
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
           {jobs.map((job) => (
             <div
               key={job._id}
@@ -345,24 +345,24 @@ const JobsPage = () => {
 
       {/* Pagination Controls */}
       {totalPages > 1 && (
-        <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs flex items-center justify-between">
+        <div className="bg-white rounded-xl sm:rounded-2xl p-3 sm:p-4 border border-slate-100 shadow-xs flex items-center justify-between">
           <p className="text-xs font-medium text-slate-500">
-            Page <span className="font-semibold text-slate-800">{page}</span> of{' '}
-            <span className="font-semibold text-slate-800">{totalPages}</span>
+            Page <span className="font-semibold text-slate-800">{page}</span>
+            <span className="hidden xs:inline"> of <span className="font-semibold text-slate-800">{totalPages}</span></span>
           </p>
 
           <div className="flex items-center gap-2">
             <button
               onClick={() => setPage((prev) => Math.max(1, prev - 1))}
               disabled={page === 1}
-              className="p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors touch-target flex items-center justify-center"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
             <button
               onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))}
               disabled={page === totalPages}
-              className="p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors touch-target flex items-center justify-center"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
