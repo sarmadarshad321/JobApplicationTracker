@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const Job = require('../models/Job');
+const ActivityLog = require('../models/ActivityLog');
 
 // Helper to escape regex special characters
 const escapeRegex = (text) => text.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&');
@@ -9,10 +10,15 @@ const escapeRegex = (text) => text.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&');
 // @access  Private
 const getJobs = async (req, res, next) => {
   try {
-    const { search, status, sort, page = 1, limit = 10 } = req.query;
+    const { search, status, sort, page = 1, limit = 10, includeArchived } = req.query;
 
     // Base query: only jobs belonging to current user
     const query = { user: req.user._id };
+
+    // Exclude archived jobs by default
+    if (includeArchived !== 'true') {
+      query.archived = false;
+    }
 
     // Search by company or position
     if (search && search.trim() !== '') {
@@ -87,7 +93,7 @@ const getJobById = async (req, res, next) => {
 // @access  Private
 const createJob = async (req, res, next) => {
   try {
-    const { company, position, location, status, salary, jobLink, notes, appliedDate } = req.body;
+    const { company, position, location, status, salary, jobLink, notes, appliedDate, interviewDate, followUpDate, priority, source, contactPerson, contactEmail, applicationUrl, tags } = req.body;
 
     if (!company || !position) {
       return res.status(400).json({ message: 'Please provide company and position' });
@@ -102,8 +108,28 @@ const createJob = async (req, res, next) => {
       salary: salary || '',
       jobLink: jobLink || '',
       notes: notes || '',
-      appliedDate: appliedDate ? new Date(appliedDate) : new Date()
+      appliedDate: appliedDate ? new Date(appliedDate) : new Date(),
+      interviewDate: interviewDate ? new Date(interviewDate) : undefined,
+      followUpDate: followUpDate ? new Date(followUpDate) : undefined,
+      priority: priority || 'Medium',
+      source: source || undefined,
+      contactPerson: contactPerson || undefined,
+      contactEmail: contactEmail || undefined,
+      applicationUrl: applicationUrl || undefined,
+      tags: tags || []
     });
+
+    // Log activity - wrapped in try-catch to prevent failure from breaking job creation
+    try {
+      await ActivityLog.create({
+        user: req.user._id,
+        job: job._id,
+        action: 'created',
+        changes: []
+      });
+    } catch (activityError) {
+      console.error('Failed to log activity for job creation:', activityError.message);
+    }
 
     res.status(201).json(job);
   } catch (error) {
@@ -125,7 +151,8 @@ const updateJob = async (req, res, next) => {
       return res.status(404).json({ message: 'Job application not found' });
     }
 
-    // Update allowable fields
+    // Capture old values before update
+    const oldValues = {};
     const fieldsToUpdate = [
       'company',
       'position',
@@ -134,20 +161,71 @@ const updateJob = async (req, res, next) => {
       'salary',
       'jobLink',
       'notes',
-      'appliedDate'
+      'appliedDate',
+      'interviewDate',
+      'followUpDate',
+      'priority',
+      'source',
+      'contactPerson',
+      'contactEmail',
+      'applicationUrl',
+      'archived',
+      'tags'
     ];
 
+    // Track which fields are actually being changed
+    const changes = [];
     fieldsToUpdate.forEach((field) => {
       if (req.body[field] !== undefined) {
-        if (field === 'appliedDate') {
-          job[field] = new Date(req.body[field]);
-        } else {
-          job[field] = req.body[field];
+        const oldValue = job[field];
+        let newValue = req.body[field];
+
+        // Handle date fields
+        if (field === 'appliedDate' || field === 'interviewDate' || field === 'followUpDate') {
+          newValue = newValue ? new Date(newValue) : null;
         }
+
+        // Track the change if value is different
+        if (JSON.stringify(oldValue) !== JSON.stringify(newValue)) {
+          changes.push({
+            field,
+            oldValue,
+            newValue
+          });
+        }
+
+        // Apply the update
+        job[field] = newValue;
       }
     });
 
     const updatedJob = await job.save();
+
+    // Log activity if there were changes - wrapped in try-catch
+    if (changes.length > 0) {
+      try {
+        // Determine action type
+        let action = 'updated';
+        const statusChanged = changes.find((c) => c.field === 'status');
+        const archivedChanged = changes.find((c) => c.field === 'archived');
+
+        if (statusChanged) {
+          action = 'status_changed';
+        } else if (archivedChanged) {
+          action = archivedChanged.newValue ? 'archived' : 'restored';
+        }
+
+        await ActivityLog.create({
+          user: req.user._id,
+          job: job._id,
+          action,
+          changes
+        });
+      } catch (activityError) {
+        console.error('Failed to log activity for job update:', activityError.message);
+      }
+    }
+
     res.json(updatedJob);
   } catch (error) {
     next(error);
@@ -269,11 +347,214 @@ const getJobStats = async (req, res, next) => {
   }
 };
 
+// @desc    Archive job application
+// @route   PATCH /api/jobs/:id/archive
+// @access  Private
+const archiveJob = async (req, res, next) => {
+  try {
+    const job = await Job.findOne({
+      _id: req.params.id,
+      user: req.user._id
+    });
+
+    if (!job) {
+      return res.status(404).json({ message: 'Job application not found' });
+    }
+
+    if (job.archived) {
+      return res.status(400).json({ message: 'Job is already archived' });
+    }
+
+    job.archived = true;
+    await job.save();
+
+    // Log activity
+    try {
+      await ActivityLog.create({
+        user: req.user._id,
+        job: job._id,
+        action: 'archived',
+        changes: [{ field: 'archived', oldValue: false, newValue: true }]
+      });
+    } catch (activityError) {
+      console.error('Failed to log archive activity:', activityError.message);
+    }
+
+    res.json({ message: 'Job archived successfully', job });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Restore archived job application
+// @route   PATCH /api/jobs/:id/restore
+// @access  Private
+const restoreJob = async (req, res, next) => {
+  try {
+    const job = await Job.findOne({
+      _id: req.params.id,
+      user: req.user._id
+    });
+
+    if (!job) {
+      return res.status(404).json({ message: 'Job application not found' });
+    }
+
+    if (!job.archived) {
+      return res.status(400).json({ message: 'Job is not archived' });
+    }
+
+    job.archived = false;
+    await job.save();
+
+    // Log activity
+    try {
+      await ActivityLog.create({
+        user: req.user._id,
+        job: job._id,
+        action: 'restored',
+        changes: [{ field: 'archived', oldValue: true, newValue: false }]
+      });
+    } catch (activityError) {
+      console.error('Failed to log restore activity:', activityError.message);
+    }
+
+    res.json({ message: 'Job restored successfully', job });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Get advanced analytics
+// @route   GET /api/jobs/analytics
+// @access  Private
+const getAdvancedAnalytics = async (req, res, next) => {
+  try {
+    const userId = req.user._id;
+
+    // Fetch all jobs for the user
+    const allJobs = await Job.find({ user: userId, archived: false }).lean();
+
+    const totalJobs = allJobs.length;
+
+    // Calculate counts by status
+    const appliedCount = allJobs.filter((j) => j.status === 'Applied').length;
+    const interviewCount = allJobs.filter((j) => j.status === 'Interview').length;
+    const offerCount = allJobs.filter((j) => j.status === 'Offer').length;
+    const rejectedCount = allJobs.filter((j) => j.status === 'Rejected').length;
+
+    // Response rate: (interviews + offers) / total * 100
+    const responseRate = totalJobs > 0 ? (((interviewCount + offerCount) / totalJobs) * 100).toFixed(1) : 0;
+
+    // Success rate: offers / total * 100
+    const successRate = totalJobs > 0 ? ((offerCount / totalJobs) * 100).toFixed(1) : 0;
+
+    // Average time from application to interview (days)
+    const jobsWithInterview = allJobs.filter(
+      (j) => j.appliedDate && j.interviewDate && j.interviewDate >= j.appliedDate
+    );
+    let avgTimeToInterview = 0;
+    if (jobsWithInterview.length > 0) {
+      const totalDays = jobsWithInterview.reduce((sum, j) => {
+        const diffTime = new Date(j.interviewDate) - new Date(j.appliedDate);
+        const diffDays = diffTime / (1000 * 60 * 60 * 24);
+        return sum + diffDays;
+      }, 0);
+      avgTimeToInterview = (totalDays / jobsWithInterview.length).toFixed(1);
+    }
+
+    // Average time from interview to offer (days) - for jobs with status=Offer and interviewDate
+    const jobsWithOffer = allJobs.filter(
+      (j) => j.status === 'Offer' && j.interviewDate && j.updatedAt
+    );
+    let avgTimeToOffer = 0;
+    if (jobsWithOffer.length > 0) {
+      const totalDays = jobsWithOffer.reduce((sum, j) => {
+        const diffTime = new Date(j.updatedAt) - new Date(j.interviewDate);
+        const diffDays = diffTime / (1000 * 60 * 60 * 24);
+        return sum + (diffDays > 0 ? diffDays : 0);
+      }, 0);
+      avgTimeToOffer = (totalDays / jobsWithOffer.length).toFixed(1);
+    }
+
+    // Applications by source
+    const sourceCounts = {};
+    allJobs.forEach((j) => {
+      const source = j.source || 'Other';
+      sourceCounts[source] = (sourceCounts[source] || 0) + 1;
+    });
+    const applicationsBySource = Object.keys(sourceCounts).map((source) => ({
+      name: source,
+      count: sourceCounts[source]
+    }));
+
+    // Applications by priority
+    const priorityCounts = {
+      High: 0,
+      Medium: 0,
+      Low: 0
+    };
+    allJobs.forEach((j) => {
+      const priority = j.priority || 'Medium';
+      if (priorityCounts[priority] !== undefined) {
+        priorityCounts[priority]++;
+      }
+    });
+    const applicationsByPriority = Object.keys(priorityCounts).map((priority) => ({
+      name: priority,
+      count: priorityCounts[priority]
+    }));
+
+    // Weekly trends for last 3 months
+    const threeMonthsAgo = new Date();
+    threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3);
+
+    const recentJobs = allJobs.filter((j) => new Date(j.appliedDate) >= threeMonthsAgo);
+
+    // Group by week
+    const weeklyData = {};
+    recentJobs.forEach((j) => {
+      const date = new Date(j.appliedDate);
+      // Get week number (simple: start of week is Monday)
+      const weekStart = new Date(date);
+      const day = weekStart.getDay();
+      const diff = weekStart.getDate() - day + (day === 0 ? -6 : 1); // adjust when day is Sunday
+      weekStart.setDate(diff);
+      weekStart.setHours(0, 0, 0, 0);
+      const weekKey = weekStart.toISOString().split('T')[0];
+
+      weeklyData[weekKey] = (weeklyData[weekKey] || 0) + 1;
+    });
+
+    const weeklyTrends = Object.keys(weeklyData)
+      .sort()
+      .map((week) => ({
+        week,
+        applications: weeklyData[week]
+      }));
+
+    res.json({
+      responseRate: parseFloat(responseRate),
+      successRate: parseFloat(successRate),
+      avgTimeToInterview: parseFloat(avgTimeToInterview),
+      avgTimeToOffer: parseFloat(avgTimeToOffer),
+      applicationsBySource,
+      applicationsByPriority,
+      weeklyTrends
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getJobs,
   getJobById,
   createJob,
   updateJob,
   deleteJob,
-  getJobStats
+  getJobStats,
+  archiveJob,
+  restoreJob,
+  getAdvancedAnalytics
 };

@@ -1,0 +1,13 @@
+{
+  "task_id": "task-portfolio-enhancement",
+  "task_description": "Transform the Job Application Tracker into a portfolio-ready full-stack web app with enhanced UI, advanced analytics, dark mode, kanban board, calendar view, activity timeline, CSV export, PWA support, and additional job fields for a complete professional experience.",
+  "status": "pending",
+  "feature_order": [
+    "FEAT-001",
+    "FEAT-002",
+    "FEAT-003",
+    "FEAT-004",
+    "FEAT-005"
+  ],
+  "blocked_reason": null
+}

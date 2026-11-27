@@ -145,5 +145,78 @@ const generatePdfReport = async (req, res, next) => {
   }
 };
 
-module.exports = { generatePdfReport };
+// @desc Generate CSV report of all jobs for the user
+// @route GET /api/report/csv
+// @access Private
+const generateCsvReport = async (req, res, next) => {
+  try {
+    const jobs = await Job.find({ user: req.user._id }).sort({ appliedDate: -1 });
+
+    // Helper function to escape CSV fields (handle commas, quotes, newlines)
+    const escapeCSV = (field) => {
+      if (field === null || field === undefined) return '';
+      const str = String(field);
+      if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+        return `"${str.replace(/"/g, '""')}"`;
+      }
+      return str;
+    };
+
+    // CSV Header
+    const headers = [
+      'Company',
+      'Position',
+      'Location',
+      'Status',
+      'Priority',
+      'Source',
+      'Salary',
+      'Applied Date',
+      'Interview Date',
+      'Follow Up Date',
+      'Contact Person',
+      'Contact Email',
+      'Job Link',
+      'Application URL',
+      'Tags',
+      'Notes',
+      'Archived'
+    ];
+
+    let csvContent = headers.join(',') + '\n';
+
+    // CSV Rows
+    jobs.forEach((job) => {
+      const row = [
+        escapeCSV(job.company),
+        escapeCSV(job.position),
+        escapeCSV(job.location),
+        escapeCSV(job.status),
+        escapeCSV(job.priority),
+        escapeCSV(job.source),
+        escapeCSV(job.salary),
+        job.appliedDate ? new Date(job.appliedDate).toLocaleDateString() : '',
+        job.interviewDate ? new Date(job.interviewDate).toLocaleDateString() : '',
+        job.followUpDate ? new Date(job.followUpDate).toLocaleDateString() : '',
+        escapeCSV(job.contactPerson),
+        escapeCSV(job.contactEmail),
+        escapeCSV(job.jobLink),
+        escapeCSV(job.applicationUrl),
+        escapeCSV(job.tags ? job.tags.join('; ') : ''),
+        escapeCSV(job.notes),
+        job.archived ? 'Yes' : 'No'
+      ];
+      csvContent += row.join(',') + '\n';
+    });
+
+    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader('Content-Disposition', 'attachment; filename="job-applications.csv"');
+    res.send(csvContent);
+  } catch (err) {
+    console.error('CSV GENERATION ERROR:', err);
+    next(err);
+  }
+};
+
+module.exports = { generatePdfReport, generateCsvReport };
 

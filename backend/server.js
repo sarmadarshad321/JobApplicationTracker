@@ -79,6 +79,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/jobs', require('./routes/jobRoutes'));
 app.use('/api/report', require('./routes/reportRoutes'));
+app.use('/api/activities', require('./routes/activityRoutes'));
 
 // 404 Route Handler & Central Error Handling
 app.use(notFound);

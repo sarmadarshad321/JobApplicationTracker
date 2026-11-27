@@ -1,0 +1,53 @@
+{
+  "id": "FEAT-005",
+  "type": "feat",
+  "description": "PWA support with manifest.json, service worker registration, and mobile meta tags. Final UI polish pass to ensure production-ready quality: no console errors, mobile responsive everywhere, smooth animations.",
+  "status": "pending",
+  "steps": [
+    "1. Create frontend/public/manifest.json: Web app manifest with name: 'JobTrack - Job Application Tracker', short_name: 'JobTrack', description: 'Track your job applications, schedule interviews, and stay organized', theme_color: '#4f46e5', background_color: '#f8fafc', display: 'standalone', orientation: 'portrait', scope: '/', start_url: '/', icons array with sizes 192x192 and 512x512 (use favicon.svg or create PNG icons from it, or use placeholder icon URLs). Set icon paths to /icon-192.png and /icon-512.png.",
+    "2. Create placeholder PWA icons frontend/public/icon-192.png and frontend/public/icon-512.png: Since no icon files exist, generate simple branded icons - use a design tool or placeholder service, or programmatically generate via script. For this task, create basic SVG-to-PNG conversion of favicon.svg at required sizes, or use a solid color square with 'JT' text as fallback. If icon generation complex, document that production deployment should use proper icons and use temporary placeholders.",
+    "3. Modify frontend/index.html: Add link to manifest.json in <head>: <link rel=\"manifest\" href=\"/manifest.json\">. Ensure apple-touch-icon meta tags present: <link rel=\"apple-touch-icon\" href=\"/icon-192.png\">. Meta tags for mobile-web-app-capable and apple-mobile-web-app-capable already present, verify they are correct.",
+    "4. Create frontend/public/sw.js: Basic service worker with cache-first strategy for static assets (JS, CSS, images). Listen for install event, cache static resources. Listen for fetch event, serve from cache if available, else network. Listen for activate event, clean old caches. Keep service worker simple - no complex offline functionality, just basic caching for performance.",
+    "5. Modify frontend/src/main.jsx: Register service worker after React app mounts. Add code: if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').then(reg => console.log('SW registered')).catch(err => console.log('SW registration failed', err)); }); }. Wrap in production check if desired: if (import.meta.env.PROD).",
+    "6. UI polish pass - Console errors: Open browser DevTools console, navigate through all pages (Dashboard, Jobs, Kanban, Calendar, Add Job, Profile, Login, Register) and verify zero console errors or warnings. Fix any prop-type warnings, key warnings, or React errors.",
+    "7. UI polish pass - Mobile responsive: Test all pages on mobile viewport (DevTools responsive mode, 375px width iPhone SE). Verify: navigation menu works, forms usable, tables/charts render, buttons accessible (touch target size min 44x44px), text readable, no horizontal scroll, safe area insets respected. Already largely responsive, verify edge cases and polish.",
+    "8. UI polish pass - Animations: Ensure all page transitions smooth (animate-fade-in already used). Add loading states to all async actions (button disabled with spinner during submit). Verify skeleton loading shows while data fetching. Add hover transitions to all interactive elements (buttons, cards, links) using Tailwind transition-all and hover: variants. Already implemented in many places, ensure comprehensive.",
+    "9. UI polish pass - Empty states: Verify every page and section that could be empty has a helpful empty state: Dashboard with no jobs, Jobs list with no results, Calendar with no interviews, Kanban columns with no jobs, Activity timeline with no activities. Use lucide-react icons and encouraging messaging. Already present in several places, ensure complete coverage.",
+    "10. UI polish pass - Loading states: Add skeleton loading to Kanban page, Calendar page, Job detail modal while data fetching. Use existing Skeleton.jsx component pattern.",
+    "11. UI polish pass - Error boundaries: Consider adding React error boundary component to catch runtime errors and show fallback UI instead of blank page. Create frontend/src/components/ErrorBoundary.jsx with componentDidCatch lifecycle, wrap <App /> in main.jsx. Show friendly error message with 'Reload Page' button.",
+    "12. Final verification pass: Lighthouse audit in Chrome DevTools. Run audit on Dashboard page (authenticated). Aim for: Performance >90, Accessibility >90, Best Practices >90, SEO >80, PWA installable. Fix any critical issues flagged (missing alt text, contrast ratios, HTTPS required for PWA in production).",
+    "13. Update README.md: Add section documenting new features added: Activity Timeline, Advanced Analytics, Dark Mode, Kanban Board, Calendar View, CSV Export, Enhanced Filters, Tags, PWA Support. Update screenshots or feature list if applicable."
+  ],
+  "acceptance_criteria": [
+    "manifest.json exists in frontend/public with correct PWA metadata",
+    "PWA icons (192x192, 512x512) present in frontend/public",
+    "index.html links to manifest.json and apple-touch-icon",
+    "Service worker sw.js implements basic cache-first strategy for static assets",
+    "Service worker registration code in main.jsx successfully registers /sw.js",
+    "Zero console errors or warnings when navigating through all pages",
+    "All pages fully responsive on mobile viewport (375px width), no horizontal scroll, touch targets adequate",
+    "All interactive elements have smooth hover transitions",
+    "All async actions show loading states (buttons disabled with spinner)",
+    "All empty states render with helpful icons and messaging",
+    "Skeleton loading components display during data fetching on all pages",
+    "Error boundary catches and displays runtime errors gracefully",
+    "Lighthouse PWA audit shows 'Installable' badge",
+    "README.md updated with new features documentation"
+  ],
+  "verification": [
+    "Start frontend with 'cd frontend && npm run dev'",
+    "Open http://localhost:5173 in Chrome, login",
+    "Open DevTools > Application tab > Manifest, verify manifest.json loads correctly with icons",
+    "Open DevTools > Application tab > Service Workers, verify sw.js registered and status 'activated'",
+    "Open DevTools > Console, navigate to Dashboard, Jobs, Kanban, Calendar, Add Job, Profile pages, verify zero errors/warnings",
+    "Switch DevTools to responsive mode, 375px width, navigate through all pages, verify mobile layout works, no horizontal scroll, touch targets adequate",
+    "Hover over buttons, cards, links, verify smooth transitions",
+    "Trigger all async actions (create job, update job, delete job, fetch analytics) and verify loading spinners appear on buttons, skeleton loading shows on data fetch",
+    "Navigate to empty states: Dashboard with no jobs, Jobs page with no results, verify helpful messaging displays",
+    "Open DevTools > Lighthouse, run audit on Dashboard page (Mobile, All categories), verify scores: Performance >80, Accessibility >90, Best Practices >90, PWA installable",
+    "Build frontend for production: 'npm run build' in frontend directory, serve with 'npm run preview', re-test PWA installability in production build",
+    "Verify README.md lists all new features added"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

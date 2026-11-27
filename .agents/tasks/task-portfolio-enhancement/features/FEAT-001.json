@@ -1,0 +1,42 @@
+{
+  "id": "FEAT-001",
+  "type": "feat",
+  "description": "Enhanced Job model with additional fields (interviewDate, followUpDate, priority, source, contactPerson, contactEmail, applicationUrl alias, archived, tags) plus Activity Timeline system (new ActivityLog model, controller, routes, auto-logging middleware). Backend foundation for advanced tracking.",
+  "status": "pending",
+  "steps": [
+    "1. Modify backend/models/Job.js: Add new fields: interviewDate (Date, optional), followUpDate (Date, optional), priority (String enum: High/Medium/Low, default Medium), source (String, optional, e.g., 'LinkedIn', 'Referral'), contactPerson (String, optional), contactEmail (String, optional), applicationUrl (String, optional - alias for jobLink for backward compat), archived (Boolean, default false), tags (Array of Strings, default empty array). Add compound index on user and archived for efficient filtering. Keep jobLink as existing field for backward compatibility.",
+    "2. Create backend/models/ActivityLog.js: Schema with fields: user (ObjectId ref User, required, indexed), job (ObjectId ref Job, required, indexed), action (String enum: 'created', 'updated', 'status_changed', 'archived', 'restored', required), changes (Array of objects with fields: field (String), oldValue (Mixed), newValue (Mixed)), timestamp (Date, default Date.now). Add compound index on job and timestamp for efficient timeline queries.",
+    "3. Create backend/controllers/activityController.js: Implement getActivityTimeline function - GET handler that queries ActivityLog by jobId (passed as route param), filters by req.user._id for security, sorts by timestamp descending, populates user name, returns array of activity objects with formatted timestamps.",
+    "4. Create backend/routes/activityRoutes.js: Express router with protect middleware, single route GET /activities/:jobId mapped to getActivityTimeline controller.",
+    "5. Modify backend/controllers/jobController.js in createJob function: After successful job creation, create an ActivityLog entry with action='created', job=newJob._id, user=req.user._id, changes array empty. Wrap in try-catch to prevent activity logging failure from breaking job creation.",
+    "6. Modify backend/controllers/jobController.js in updateJob function: Before saving, capture old values of changed fields (compare req.body to existing job document). After successful save, create ActivityLog entry with action='updated' (or 'status_changed' if status field changed), changes array populated with {field, oldValue, newValue} objects. If archived field changed, use action='archived' or 'restored'. Wrap activity logging in try-catch.",
+    "7. Modify backend/server.js: Add new route mount: app.use('/api/activities', require('./routes/activityRoutes')) after existing route mounts.",
+    "8. Update backend/controllers/jobController.js getJobs function: Default query filter should include archived: false unless query param includeArchived=true is passed. This ensures archived jobs don't appear in main list by default.",
+    "9. Create archive/restore endpoints in backend/controllers/jobController.js: archiveJob function (PATCH /:id/archive) sets archived=true and logs activity. restoreJob function (PATCH /:id/restore) sets archived=false and logs activity. Both verify job ownership via req.user._id.",
+    "10. Add archive and restore routes to backend/routes/jobRoutes.js: router.patch('/:id/archive', archiveJob) and router.patch('/:id/restore', restoreJob) before the generic /:id routes to avoid route precedence issues."
+  ],
+  "acceptance_criteria": [
+    "Job model in MongoDB accepts and stores all new fields without errors",
+    "Existing jobs (missing new fields) load successfully without breaking the app - backward compatibility confirmed",
+    "ActivityLog model saves timeline entries to separate collection",
+    "GET /api/activities/:jobId returns activity timeline for that job, filtered by authenticated user",
+    "Creating a job generates a 'created' activity log entry",
+    "Updating a job generates an 'updated' or 'status_changed' activity log with changes array",
+    "PATCH /api/jobs/:id/archive sets archived=true and logs 'archived' action",
+    "PATCH /api/jobs/:id/restore sets archived=false and logs 'restored' action",
+    "GET /api/jobs excludes archived jobs by default; includeArchived=true query param includes them",
+    "Activity logging failures do not break job creation or updates"
+  ],
+  "verification": [
+    "Start backend with 'cd backend && npm run dev'",
+    "Use Postman/curl to POST /api/jobs with new fields (priority, source, tags, interviewDate) and verify 201 response",
+    "Query GET /api/jobs and confirm new fields present in response JSON",
+    "Query GET /api/activities/:jobId (replace :jobId with actual job _id) and confirm activity timeline returns 'created' entry",
+    "PATCH /api/jobs/:id with status change, then GET /api/activities/:jobId to confirm 'status_changed' entry with changes array",
+    "PATCH /api/jobs/:id/archive, verify 200 response, GET /api/jobs and confirm archived job not in list",
+    "PATCH /api/jobs/:id/restore, verify 200 response, GET /api/jobs and confirm job reappears",
+    "Check backend console for no errors during activity logging"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

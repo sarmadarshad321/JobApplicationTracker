@@ -1,0 +1,47 @@
+{
+  "id": "FEAT-003",
+  "type": "feat",
+  "description": "Dark mode theme system with ThemeContext, persistent localStorage toggle, Tailwind dark mode configuration, and dark: variants across all pages and components. Toggle in Navbar.",
+  "status": "pending",
+  "steps": [
+    "1. Create frontend/src/context/ThemeContext.jsx: React context with state theme ('light' | 'dark'), initialized from localStorage.getItem('theme') with fallback to 'light'. Provide toggleTheme function that switches theme and saves to localStorage. Use useEffect to add/remove 'dark' class on document.documentElement when theme changes.",
+    "2. Modify frontend/src/main.jsx: Wrap <AuthProvider> with <ThemeProvider> so ThemeContext is available throughout app.",
+    "3. Modify frontend/tailwind.config.js: Add darkMode: 'class' to config object at root level (not inside theme.extend). This enables dark mode via class strategy.",
+    "4. Modify frontend/src/components/Navbar.jsx: Import useTheme hook from ThemeContext. Add theme toggle button (sun/moon icon from lucide-react) in navbar. Button calls toggleTheme on click. Show moon icon when light mode, sun icon when dark mode.",
+    "5. Add dark mode variants to frontend/src/pages/DashboardPage.jsx: All bg-white to bg-white dark:bg-slate-800, text-slate-900 to text-slate-900 dark:text-slate-100, text-slate-500 to text-slate-500 dark:text-slate-400, border-slate-100 to border-slate-100 dark:border-slate-700, bg-slate-50 to bg-slate-50 dark:bg-slate-900/50. Stat card backgrounds, chart containers, text colors.",
+    "6. Add dark mode variants to frontend/src/pages/JobsPage.jsx: Same pattern - backgrounds, text, borders, input fields, cards. Ensure job cards have dark variants.",
+    "7. Add dark mode variants to frontend/src/pages/AddEditJobPage.jsx: Form card background, input fields (bg-slate-50 dark:bg-slate-800, border-slate-200 dark:border-slate-600, text-slate-700 dark:text-slate-200), labels.",
+    "8. Add dark mode variants to frontend/src/pages/LoginPage.jsx and RegisterPage.jsx: Auth form backgrounds, input fields, text colors.",
+    "9. Add dark mode variants to frontend/src/pages/ProfilePage.jsx: Profile card, form fields.",
+    "10. Add dark mode variants to frontend/src/components/Sidebar.jsx: Sidebar background (bg-white dark:bg-slate-900), nav links (hover states), user profile card, border colors.",
+    "11. Add dark mode variants to frontend/src/components/Navbar.jsx: Navbar background, text, border.",
+    "12. Add dark mode variants to frontend/src/components/DeleteModal.jsx: Modal backdrop, modal container, text colors.",
+    "13. Add dark mode variants to frontend/src/components/Skeleton.jsx: Skeleton shimmer colors (bg-slate-200 dark:bg-slate-700, shimmer overlay).",
+    "14. Modify frontend/index.html: Add meta theme-color tag with media query for dark mode: <meta name=\"theme-color\" content=\"#4f46e5\" media=\"(prefers-color-scheme: light)\"> and <meta name=\"theme-color\" content=\"#1e293b\" media=\"(prefers-color-scheme: dark)\">.",
+    "15. Test all pages in both light and dark modes, ensure no contrast issues, all text readable, icons visible, charts render correctly with appropriate colors."
+  ],
+  "acceptance_criteria": [
+    "ThemeContext provides theme state and toggleTheme function accessible via useTheme hook",
+    "Theme preference persists in localStorage across browser sessions",
+    "Clicking theme toggle in Navbar switches between light and dark modes instantly",
+    "document.documentElement has 'dark' class when dark mode active",
+    "All pages render correctly in dark mode with appropriate background, text, and border colors",
+    "No white flashes or contrast issues in dark mode",
+    "Charts (Recharts) render with appropriate colors in dark mode",
+    "Form inputs readable and functional in dark mode",
+    "Mobile responsive in both themes"
+  ],
+  "verification": [
+    "Start frontend with 'cd frontend && npm run dev'",
+    "Open http://localhost:5173 in browser, login",
+    "Click theme toggle in navbar and verify instant switch between light and dark",
+    "Inspect document.documentElement in DevTools and confirm 'dark' class present in dark mode",
+    "Navigate to Dashboard, Jobs, Add Job, Profile pages and verify all UI elements render correctly in dark mode",
+    "Check localStorage in DevTools Application tab and confirm 'theme' key set to 'dark' or 'light'",
+    "Refresh page in dark mode and verify dark mode persists",
+    "Verify no console errors",
+    "Test on mobile viewport (DevTools responsive mode) in both themes"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

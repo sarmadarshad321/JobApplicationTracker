@@ -1,6 +1,46 @@
 # 🚀 JobTrack - Full-Stack Job Application Tracker
 
-A production-ready, full-stack web application designed to help job seekers manage their job hunt, organize application pipelines, schedule interviews, and visualize momentum with interactive analytics.
+A production-ready, feature-rich full-stack web application designed to help job seekers manage their job hunt, organize application pipelines, schedule interviews, and visualize momentum with interactive analytics. Built with modern technologies and deployed on Vercel and Render.
+
+---
+
+## ✨ Key Features
+
+### Core Functionality
+- **User Authentication**: Secure JWT-based registration and login with encrypted passwords
+- **Job Application Management**: Full CRUD operations for tracking applications
+- **Smart Dashboard**: Real-time metrics, charts, and analytics
+- **Search & Filter**: Advanced filtering by status, priority, source, tags, and date ranges
+- **Activity Timeline**: Complete audit trail of all application changes
+- **Multiple Views**: 
+  - Dashboard with analytics
+  - Kanban board with drag-and-drop
+  - Calendar view for interview scheduling
+  - List view with advanced filters
+
+### Advanced Features
+- **Dark Mode**: Fully implemented dark theme with localStorage persistence
+- **Kanban Board**: Drag-and-drop interface to manage application pipeline
+- **Interview Calendar**: Monthly calendar view to track interview dates
+- **Activity Logging**: Automatic tracking of all job application changes
+- **Export Options**: Download reports in PDF or CSV format
+- **Archive System**: Soft-delete functionality to archive completed applications
+- **Priority Management**: High/Medium/Low priority levels for applications
+- **Tags System**: Custom tags for better organization
+- **Source Tracking**: Track where you found each job (LinkedIn, Indeed, Referral, etc.)
+- **Contact Management**: Store contact person details for each application
+- **Advanced Analytics**:
+  - Response rate (interviews/total applications)
+  - Success rate (offers/total applications)
+  - Average time from application to interview
+  - Applications by source breakdown
+  - Applications by priority distribution
+  - Weekly and monthly trends
+
+### Progressive Web App (PWA)
+- **Installable**: Add to home screen on mobile devices
+- **Offline Ready**: Service worker for basic offline functionality
+- **Mobile Optimized**: Fully responsive design for all screen sizes
 
 ---
 

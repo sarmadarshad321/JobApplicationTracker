@@ -67,6 +67,28 @@ const DashboardPage = () => {
     }
   };
 
+  // Download CSV report
+  const downloadCsv = async () => {
+    try {
+      toast.loading('Generating CSV...');
+      const response = await api.get('/report/csv', { responseType: 'blob' });
+      toast.dismiss();
+      const blob = new Blob([response.data], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'job-applications.csv';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      toast.success('CSV downloaded!');
+    } catch (err) {
+      toast.dismiss();
+      toast.error('Could not generate CSV');
+    }
+  };
+
   // Download PDF report of applications
   const downloadPdf = async () => {
     try {
@@ -114,14 +136,14 @@ const DashboardPage = () => {
   };
 
   return (
-    <div className="space-y-6 sm:space-y-8 animate-fade-in">
+    <div className="space-y-6 sm:space-y-8 animate-fade-in dark:text-slate-100">
       {/* Top Welcome & Quick Action */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
             Dashboard
           </h1>
-          <p className="text-slate-500 text-sm mt-1">
+          <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
             Track your pipeline metrics and job hunting momentum.
           </p>
         </div>
@@ -134,11 +156,20 @@ const DashboardPage = () => {
             <span>Add Application</span>
           </Link>
           <button
-            onClick={downloadPdf}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-xl shadow-sm transition-all shrink-0 cursor-pointer w-full sm:w-auto touch-target"
+            onClick={downloadCsv}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm rounded-xl shadow-sm transition-all shrink-0 cursor-pointer touch-target"
+            title="Export to CSV"
           >
             <Download className="w-4 h-4" />
-            <span>Export PDF</span>
+            <span className="hidden sm:inline">CSV</span>
+          </button>
+          <button
+            onClick={downloadPdf}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-xl shadow-sm transition-all shrink-0 cursor-pointer touch-target"
+            title="Export to PDF"
+          >
+            <Download className="w-4 h-4" />
+            <span className="hidden sm:inline">PDF</span>
           </button>
         </div>
       </div>
@@ -228,9 +259,9 @@ const DashboardPage = () => {
       {/* Visual Analytics Charts Section */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
         {/* Donut Chart: Status Breakdown */}
-        <div className="lg:col-span-5 bg-white p-4 sm:p-6 rounded-xl sm:rounded-2xl border border-slate-100 shadow-sm flex flex-col">
+        <div className="lg:col-span-5 bg-white dark:bg-slate-800 p-4 sm:p-6 rounded-xl sm:rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm flex flex-col">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm sm:text-base font-bold text-slate-900">Application Status</h2>
+            <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Application Status</h2>
             <span className="text-xs font-medium text-slate-400">Current Pipeline</span>
           </div>
 
@@ -278,11 +309,11 @@ const DashboardPage = () => {
         </div>
 
         {/* Bar Chart: Applications per month */}
-        <div className="lg:col-span-7 bg-white p-4 sm:p-6 rounded-xl sm:rounded-2xl border border-slate-100 shadow-sm flex flex-col">
+        <div className="lg:col-span-7 bg-white dark:bg-slate-800 p-4 sm:p-6 rounded-xl sm:rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm flex flex-col">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <TrendingUp className="w-4 h-4 text-indigo-600" />
-              <h2 className="text-sm sm:text-base font-bold text-slate-900">Monthly Applications</h2>
+              <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Monthly Applications</h2>
             </div>
             <span className="text-xs font-medium text-slate-400">Past 6 Months</span>
           </div>
@@ -315,9 +346,9 @@ const DashboardPage = () => {
       </div>
 
       {/* Recent Applications — Table on desktop, Cards on mobile */}
-      <div className="bg-white rounded-xl sm:rounded-2xl border border-slate-100 shadow-sm p-4 sm:p-6">
+      <div className="bg-white dark:bg-slate-800 rounded-xl sm:rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm p-4 sm:p-6">
         <div className="flex items-center justify-between mb-4 sm:mb-5">
-          <h2 className="text-sm sm:text-base font-bold text-slate-900">Recent Applications</h2>
+          <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Recent Applications</h2>
           <Link
             to="/jobs"
             className="text-sm font-semibold text-indigo-600 hover:text-indigo-700 flex items-center gap-1 group"

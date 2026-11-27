@@ -52,6 +52,44 @@ const jobSchema = new mongoose.Schema(
     appliedDate: {
       type: Date,
       default: Date.now
+    },
+    interviewDate: {
+      type: Date
+    },
+    followUpDate: {
+      type: Date
+    },
+    priority: {
+      type: String,
+      enum: {
+        values: ['High', 'Medium', 'Low'],
+        message: '{VALUE} is not a supported priority level'
+      },
+      default: 'Medium'
+    },
+    source: {
+      type: String,
+      trim: true
+    },
+    contactPerson: {
+      type: String,
+      trim: true
+    },
+    contactEmail: {
+      type: String,
+      trim: true
+    },
+    applicationUrl: {
+      type: String,
+      trim: true
+    },
+    archived: {
+      type: Boolean,
+      default: false
+    },
+    tags: {
+      type: [String],
+      default: []
     }
   },
   {
@@ -61,5 +99,7 @@ const jobSchema = new mongoose.Schema(
 
 // Compound index for user query performance with pagination & sorting
 jobSchema.index({ user: 1, appliedDate: -1 });
+// Compound index for efficient filtering of archived jobs
+jobSchema.index({ user: 1, archived: 1 });
 
 module.exports = mongoose.model('Job', jobSchema);

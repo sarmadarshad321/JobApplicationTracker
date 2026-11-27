@@ -13,6 +13,8 @@ import DashboardPage from './pages/DashboardPage';
 import JobsPage from './pages/JobsPage';
 import AddEditJobPage from './pages/AddEditJobPage';
 import ProfilePage from './pages/ProfilePage';
+import KanbanPage from './pages/KanbanPage';
+import CalendarPage from './pages/CalendarPage';
 
 function App() {
   return (
@@ -46,6 +48,8 @@ function App() {
             <Route path="/jobs" element={<JobsPage />} />
             <Route path="/jobs/new" element={<AddEditJobPage />} />
             <Route path="/jobs/edit/:id" element={<AddEditJobPage />} />
+            <Route path="/kanban" element={<KanbanPage />} />
+            <Route path="/calendar" element={<CalendarPage />} />
             <Route path="/profile" element={<ProfilePage />} />
           </Route>
         </Route>

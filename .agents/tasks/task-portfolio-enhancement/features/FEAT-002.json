@@ -1,0 +1,36 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Advanced analytics endpoint and CSV export. New GET /api/jobs/analytics endpoint returns response rate, success rate, avg time metrics, applications by source, by priority, and weekly/daily trends. CSV export endpoint at GET /api/report/csv using manual CSV serialization (no new dependencies).",
+  "status": "pending",
+  "steps": [
+    "1. Create backend/controllers/analyticsController.js with getAdvancedAnalytics function: Query all jobs for req.user._id. Calculate response rate = (interview + offer) / total * 100. Success rate = offer / total * 100. For avg time calculations: filter jobs with both appliedDate and interviewDate, compute diff in days, average. Same for interview to offer (jobs with status=Offer and interviewDate present). Group by source field, count per source. Group by priority, count per priority. Aggregate by week/day for last 3 months using appliedDate. Return JSON object with all metrics.",
+    "2. Create backend/routes/analyticsRoutes.js: Express router with protect middleware, GET /analytics mapped to getAdvancedAnalytics.",
+    "3. Modify backend/server.js: Add route mount app.use('/api/jobs', require('./routes/analyticsRoutes')) - merge into existing jobRoutes or mount as separate sub-route at /api/analytics if preferred. Decision: mount at /api/jobs/analytics by adding the route to jobRoutes.js instead of separate file to keep /api/jobs namespace consistent.",
+    "4. Revise step 2: Delete analyticsRoutes.js concept. Instead, add getAdvancedAnalytics function directly to backend/controllers/jobController.js.",
+    "5. Add analytics route to backend/routes/jobRoutes.js: router.get('/analytics', getAdvancedAnalytics) - must come before /:id route to avoid route matching conflict.",
+    "6. Modify backend/controllers/reportController.js: Add generateCsvReport function. Query all jobs for req.user._id, sort by appliedDate descending. Manually construct CSV string: header row with column names (Company, Position, Location, Status, Priority, Source, Salary, Applied Date, Interview Date, Follow Up Date, Contact Person, Contact Email, Job Link, Tags, Notes, Archived). Data rows: map each job to CSV row, escaping commas and quotes in string fields (wrap in quotes if contains comma/quote, double-quote any internal quotes). Join rows with newline. Set response headers: Content-Type: text/csv, Content-Disposition: attachment; filename=\"job-applications.csv\". Send CSV string as response body.",
+    "7. Add CSV route to backend/routes/reportRoutes.js: router.get('/csv', generateCsvReport) using existing protect middleware."
+  ],
+  "acceptance_criteria": [
+    "GET /api/jobs/analytics returns JSON with responseRate, successRate, avgTimeToInterview, avgTimeToOffer, applicationsBySource (array of {source, count}), applicationsByPriority (array of {priority, count}), weeklyTrends (array of {week, count})",
+    "Response rate and success rate calculated correctly based on status distribution",
+    "Average time metrics computed only from jobs with valid date fields",
+    "GET /api/report/csv returns CSV file with all job fields in tabular format",
+    "CSV properly escapes commas and quotes in field values",
+    "CSV download triggered in browser with correct filename",
+    "No new npm dependencies added (manual CSV serialization)"
+  ],
+  "verification": [
+    "Start backend with 'cd backend && npm run dev'",
+    "Use Postman/curl GET /api/jobs/analytics with valid JWT token, verify 200 response with JSON analytics object",
+    "Confirm responseRate and successRate values are percentages between 0-100",
+    "Confirm applicationsBySource and applicationsByPriority arrays present with correct structure",
+    "Use Postman/curl GET /api/report/csv with valid JWT token, verify Content-Type: text/csv header",
+    "Open CSV in text editor and confirm proper escaping of commas and quotes",
+    "Open CSV in Excel/Google Sheets and confirm all columns load correctly",
+    "Verify no errors in backend console during CSV generation"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}
