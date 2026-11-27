@@ -3,16 +3,37 @@
 @tailwind utilities;
 
 @layer base {
+  * {
+    /* Prevent horizontal overflow */
+    max-width: 100%;
+  }
+
+  html {
+    /* Prevent text size adjust on orientation change */
+    -webkit-text-size-adjust: 100%;
+    -moz-text-size-adjust: 100%;
+    -ms-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    overflow-x: hidden;
+  }
+
   body {
     @apply bg-slate-50 text-slate-900;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     /* Prevent horizontal scroll on mobile */
     overflow-x: hidden;
+    width: 100%;
+    position: relative;
   }
 
   /* Better tap target sizes on mobile */
   button, a, select, input, textarea {
     -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Prevent zoom on input focus (iOS Safari) */
+  input, select, textarea {
+    font-size: 16px;
   }
 }
 
