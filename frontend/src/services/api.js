@@ -1,8 +1,24 @@
 import axios from 'axios';
 
 // Create Axios client configured with backend base URL
+// In production, use Render backend URL; in development, use localhost
+const getBaseURL = () => {
+  // If environment variable is set, use it
+  if (import.meta.env.VITE_API_URL) {
+    return import.meta.env.VITE_API_URL;
+  }
+  
+  // For production deployment (without env var), use Render URL
+  if (import.meta.env.PROD) {
+    return 'https://jobapplicationtracker-43mo.onrender.com/api';
+  }
+  
+  // For local development
+  return 'http://localhost:5000/api';
+};
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
+  baseURL: getBaseURL(),
   headers: {
     'Content-Type': 'application/json'
   }
